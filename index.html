@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo Gallery & Music</title>
+  <title>Gift Gallery</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,7 +18,96 @@
       overflow-x: hidden;
     }
 
-    /* Top bar */
+    /* Gift Box Screen */
+    #giftScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #0b0b0c;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      cursor: pointer;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #giftScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 124px;
+      height: 112px;
+      animation: floatBox 2s ease-in-out infinite;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 0;
+      left: -6px;
+      width: 136px;
+      height: 28px;
+      background: #ffffff;
+      border-radius: 6px;
+      z-index: 2;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .gift-lid::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 100%;
+      background: #18181b;
+    }
+
+    .gift-body {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 124px;
+      height: 88px;
+      background: #e4e4e7;
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+    }
+
+    .gift-body::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 100%;
+      background: #18181b;
+    }
+
+    #giftScreen.open .gift-lid {
+      transform: translateY(-72px) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .gift-hint {
+      font-size: 14px;
+      color: #a1a1aa;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Top Bar */
     .topbar {
       position: fixed;
       top: 0;
@@ -29,7 +118,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
-      background: rgba(11, 11, 12, 0.75);
+      background: rgba(11, 11, 12, 0.78);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -37,7 +126,7 @@
     .brand {
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .controls {
@@ -55,18 +144,14 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #2a2a30;
-    }
-
     /* Gallery */
     .gallery {
       max-width: 720px;
-      margin: 70px auto 100px auto;
+      margin: 72px auto 100px auto;
       padding: 0 14px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
 
     .photo-card {
@@ -85,58 +170,90 @@
 </head>
 <body>
 
+  <!-- Gift Box Overlay -->
+  <div id="giftScreen" role="button" tabindex="0" aria-label="Open Gift">
+    <div class="gift-box">
+      <div class="gift-lid"></div>
+      <div class="gift-body"></div>
+    </div>
+    <div class="gift-hint">Gift Box එක Touch කරන්න</div>
+  </div>
+
+  <!-- Top Controls -->
   <div class="topbar">
     <div class="brand">GALLERY</div>
     <div class="controls">
       <button id="toggleScrollBtn" type="button">Scroll: ON</button>
-      <button id="toggleMusicBtn" type="button">Music: OFF</button>
+      <button id="toggleMusicBtn" type="button">Music: ON</button>
     </div>
   </div>
 
+  <!-- Photos Container -->
   <main class="gallery" id="gallery"></main>
 
-  <!-- ඔබේ සිංදුව මෙතනට දාන්න (උදා: song.mp3) -->
+  <!-- ඔබේ සිංදුවේ file නම මෙතනට දාන්න (උදා: song.mp3) -->
   <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
 
   <script>
-    // ඔබේ photos list එක මෙතනට දාන්න
+    // GitHub repo එකේ තියෙන සම්පූර්ණ FB_IMG_... file names මෙතනට දාන්න
+    // (Screenshot එකේ පෙනෙන ... තැන් වලට ඉතිරි ඉලක්කම් සහ .jpg එකතු කරන්න)
     const photos = [
-      "photos/photo1.jpg",
-      "photos/photo2.jpg",
-      "photos/photo3.jpg",
-      "photos/photo4.jpg",
-      "photos/photo5.jpg",
-      "photos/photo6.jpg",
-      "photos/photo7.jpg",
-      "photos/photo8.jpg",
-      "photos/photo9.jpg",
-      "photos/photo10.jpg"
+      "FB_IMG_17967292625.jpg",
+      "FB_IMG_17967292722.jpg",
+      "FB_IMG_17967292916.jpg",
+      "FB_IMG_17967293557.jpg",
+      "FB_IMG_17967293733.jpg",
+      "FB_IMG_17967293854.jpg",
+      "FB_IMG_17967293928.jpg",
+      "FB_IMG_17967294178.jpg",
+      "FB_IMG_17967294407.jpg",
+      "FB_IMG_17967294474.jpg",
+      "FB_IMG_17967294542.jpg",
+      "FB_IMG_17967294688.jpg",
+      "FB_IMG_17967294769.jpg",
+      "FB_IMG_17967294859.jpg",
+      "FB_IMG_17967294932.jpg",
+      "FB_IMG_17967295208.jpg",
+      "FB_IMG_17967295361.jpg",
+      "FB_IMG_17967295518.jpg",
+      "FB_IMG_17967295659.jpg",
+      "FB_IMG_17967295765.jpg",
+      "FB_IMG_17967295813.jpg",
+      "FB_IMG_17967295868.jpg",
+      "FB_IMG_17967295920.jpg",
+      "FB_IMG_17967295984.jpg",
+      "FB_IMG_17967296009.jpg",
+      "FB_IMG_17967296031.jpg",
+      "FB_IMG_17967296060.jpg",
+      "FB_IMG_17967296305.jpg",
+      "FB_IMG_17967296345.jpg",
+      "FB_IMG_17967296421.jpg",
+      "FB_IMG_17967296595.jpg",
+      "FB_IMG_17967296653.jpg"
     ];
 
+    const giftScreen = document.getElementById("giftScreen");
     const galleryEl = document.getElementById("gallery");
     const audioEl = document.getElementById("bgMusic");
     const toggleScrollBtn = document.getElementById("toggleScrollBtn");
     const toggleMusicBtn = document.getElementById("toggleMusicBtn");
 
-    let autoScrollEnabled = true;
-    let scrollSpeed = 0.8; // Scroll වේගය (0.5 = slow, 1.5 = fast)
-    let musicStartedByUser = false;
+    let autoScrollEnabled = false;
+    let scrollSpeed = 0.8;
 
-    // Render photos
-    photos.forEach((src) => {
+    photos.forEach((fileName) => {
       const card = document.createElement("div");
       card.className = "photo-card";
 
       const img = document.createElement("img");
-      img.src = src;
-      img.alt = "Photo";
+      img.src = fileName;
+      img.alt = fileName;
       img.loading = "lazy";
 
       card.appendChild(img);
       galleryEl.appendChild(card);
     });
 
-    // Smooth auto scroll loop
     function stepScroll() {
       if (autoScrollEnabled) {
         window.scrollBy(0, scrollSpeed);
@@ -148,55 +265,45 @@
       requestAnimationFrame(stepScroll);
     }
 
-    async function playMusic() {
+    async function openGiftAndStart() {
+      if (giftScreen.classList.contains("open")) return;
+      giftScreen.classList.add("open");
+
       try {
         await audioEl.play();
         toggleMusicBtn.textContent = "Music: ON";
-        return true;
       } catch (err) {
         toggleMusicBtn.textContent = "Music: OFF";
-        return false;
       }
+
+      setTimeout(() => {
+        giftScreen.classList.add("hide");
+        autoScrollEnabled = true;
+        toggleScrollBtn.textContent = "Scroll: ON";
+      }, 450);
     }
 
-    // Page එකේ කොතැන touch/click කළත් සිංදුව play කිරීම
-    async function handleAnywhereTouch(e) {
-      // Top bar එකේ buttons click කළාම ඒ buttons වල logic එකට ඉඩ දෙන්න
-      if (e.target.closest(".controls")) return;
+    giftScreen.addEventListener("click", openGiftAndStart);
+    giftScreen.addEventListener("touchstart", openGiftAndStart, { passive: true });
 
-      if (!musicStartedByUser && audioEl.paused) {
-        const played = await playMusic();
-        if (played) {
-          musicStartedByUser = true;
-        }
-      }
-    }
-
-    document.addEventListener("pointerdown", handleAnywhereTouch, { passive: true });
-    document.addEventListener("touchstart", handleAnywhereTouch, { passive: true });
-    document.addEventListener("click", handleAnywhereTouch, { passive: true });
-
-    toggleScrollBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    toggleScrollBtn.addEventListener("click", () => {
       autoScrollEnabled = !autoScrollEnabled;
       toggleScrollBtn.textContent = autoScrollEnabled ? "Scroll: ON" : "Scroll: OFF";
     });
 
-    toggleMusicBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
+    toggleMusicBtn.addEventListener("click", async () => {
       if (audioEl.paused) {
-        await playMusic();
-        musicStartedByUser = true;
+        try {
+          await audioEl.play();
+          toggleMusicBtn.textContent = "Music: ON";
+        } catch (e) {}
       } else {
         audioEl.pause();
         toggleMusicBtn.textContent = "Music: OFF";
       }
     });
 
-    window.addEventListener("load", () => {
-      requestAnimationFrame(stepScroll);
-      playMusic();
-    });
+    requestAnimationFrame(stepScroll);
   </script>
 </body>
 </html>
