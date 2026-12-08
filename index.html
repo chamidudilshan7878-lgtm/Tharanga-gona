@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Gallery & Music</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0b0c;
+      color: #f5f5f7;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(11, 11, 12, 0.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: #1c1c20;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2a2a30;
+    }
+
+    /* Gallery */
+    .gallery {
+      max-width: 720px;
+      margin: 70px auto 100px auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .photo-card {
+      background: #141417;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">GALLERY</div>
+    <div class="controls">
+      <button id="toggleScrollBtn" type="button">Scroll: ON</button>
+      <button id="toggleMusicBtn" type="button">Music: OFF</button>
+    </div>
+  </div>
+
+  <main class="gallery" id="gallery"></main>
+
+  <!-- ඔබේ සිංදුව මෙතනට දාන්න (උදා: song.mp3) -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+  <script>
+    // ඔබේ photos list එක මෙතනට දාන්න
+    const photos = [
+      "photos/photo1.jpg",
+      "photos/photo2.jpg",
+      "photos/photo3.jpg",
+      "photos/photo4.jpg",
+      "photos/photo5.jpg",
+      "photos/photo6.jpg",
+      "photos/photo7.jpg",
+      "photos/photo8.jpg",
+      "photos/photo9.jpg",
+      "photos/photo10.jpg"
+    ];
+
+    const galleryEl = document.getElementById("gallery");
+    const audioEl = document.getElementById("bgMusic");
+    const toggleScrollBtn = document.getElementById("toggleScrollBtn");
+    const toggleMusicBtn = document.getElementById("toggleMusicBtn");
+
+    let autoScrollEnabled = true;
+    let scrollSpeed = 0.8; // Scroll වේගය (0.5 = slow, 1.5 = fast)
+    let musicStartedByUser = false;
+
+    // Render photos
+    photos.forEach((src) => {
+      const card = document.createElement("div");
+      card.className = "photo-card";
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "Photo";
+      img.loading = "lazy";
+
+      card.appendChild(img);
+      galleryEl.appendChild(card);
+    });
+
+    // Smooth auto scroll loop
+    function stepScroll() {
+      if (autoScrollEnabled) {
+        window.scrollBy(0, scrollSpeed);
+
+        if ((window.innerHeight + window.scrollY) >= document.body.scrollHeight - 2) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }
+      requestAnimationFrame(stepScroll);
+    }
+
+    async function playMusic() {
+      try {
+        await audioEl.play();
+        toggleMusicBtn.textContent = "Music: ON";
+        return true;
+      } catch (err) {
+        toggleMusicBtn.textContent = "Music: OFF";
+        return false;
+      }
+    }
+
+    // Page එකේ කොතැන touch/click කළත් සිංදුව play කිරීම
+    async function handleAnywhereTouch(e) {
+      // Top bar එකේ buttons click කළාම ඒ buttons වල logic එකට ඉඩ දෙන්න
+      if (e.target.closest(".controls")) return;
+
+      if (!musicStartedByUser && audioEl.paused) {
+        const played = await playMusic();
+        if (played) {
+          musicStartedByUser = true;
+        }
+      }
+    }
+
+    document.addEventListener("pointerdown", handleAnywhereTouch, { passive: true });
+    document.addEventListener("touchstart", handleAnywhereTouch, { passive: true });
+    document.addEventListener("click", handleAnywhereTouch, { passive: true });
+
+    toggleScrollBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoScrollEnabled = !autoScrollEnabled;
+      toggleScrollBtn.textContent = autoScrollEnabled ? "Scroll: ON" : "Scroll: OFF";
+    });
+
+    toggleMusicBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (audioEl.paused) {
+        await playMusic();
+        musicStartedByUser = true;
+      } else {
+        audioEl.pause();
+        toggleMusicBtn.textContent = "Music: OFF";
+      }
+    });
+
+    window.addEventListener("load", () => {
+      requestAnimationFrame(stepScroll);
+      playMusic();
+    });
+  </script>
+</body>
+</html>
