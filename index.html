@@ -167,9 +167,9 @@
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(24, 24, 27, 0.92);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(24, 24, 27, 0.94);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
@@ -200,11 +200,9 @@
 
   <div id="audioStatus"></div>
 
-  <!-- ඔබේ සිංදුවේ file නම මෙතනට දාන්න -->
-  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="song.mp3?v=2" loop preload="auto"></audio>
 
   <script>
-    // photo1 සිට photo20 දක්වා files (extension එක වෙනස් නම් .jpg වෙනුවට .png / .jpeg දාන්න)
     const photos = [
       "photo1.jpg",
       "photo2.jpg",
@@ -237,21 +235,36 @@
     let autoScrollEnabled = false;
     let scrollSpeed = 0.8;
 
-    function showAudioError(msg) {
+    function showNotice(msg) {
       audioStatusEl.textContent = msg;
       audioStatusEl.style.display = "block";
     }
 
-    audioEl.addEventListener("error", () => {
-      showAudioError("song.mp3 file එක හමු නොවුණා හෝ format එක support නැහැ");
-    });
+    function playFallbackChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
 
     photos.forEach((fileName) => {
       const card = document.createElement("div");
       card.className = "photo-card";
 
       const img = document.createElement("img");
-      img.src = fileName;
+      img.src = `${fileName}?v=2`;
       img.alt = fileName;
       img.loading = "lazy";
 
@@ -284,7 +297,8 @@
       try {
         await audioEl.play();
       } catch (err) {
-        showAudioError("Audio play කරන්න බැහැ: song.mp3 file එක repo එකේ තියෙනවද බලන්න");
+        playFallbackChime();
+        showNotice("song.mp3 play වුණේ නෑ — file එක standard MP3 ලෙස නැවත upload කරන්න");
       }
 
       setTimeout(() => {
