@@ -129,11 +129,6 @@
       letter-spacing: 0.5px;
     }
 
-    .controls {
-      display: flex;
-      gap: 8px;
-    }
-
     button {
       background: #1c1c20;
       color: #ffffff;
@@ -179,24 +174,20 @@
     <div class="gift-hint">Gift Box එක Touch කරන්න</div>
   </div>
 
-  <!-- Top Controls -->
+  <!-- Top Controls (Music button ඉවත් කර ඇත) -->
   <div class="topbar">
     <div class="brand">GALLERY</div>
-    <div class="controls">
-      <button id="toggleScrollBtn" type="button">Scroll: ON</button>
-      <button id="toggleMusicBtn" type="button">Music: ON</button>
-    </div>
+    <button id="toggleScrollBtn" type="button">Scroll: ON</button>
   </div>
 
   <!-- Photos Container -->
   <main class="gallery" id="gallery"></main>
 
-  <!-- ඔබේ සිංදුවේ file නම මෙතනට දාන්න (උදා: song.mp3) -->
+  <!-- ඔබේ සිංදුවේ file නම මෙතනට දාන්න -->
   <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
 
   <script>
-    // GitHub repo එකේ තියෙන සම්පූර්ණ FB_IMG_... file names මෙතනට දාන්න
-    // (Screenshot එකේ පෙනෙන ... තැන් වලට ඉතිරි ඉලක්කම් සහ .jpg එකතු කරන්න)
+    // ඔබේ GitHub repo එකේ තියෙන සම්පූර්ණ exact file names මෙතනට දාන්න
     const photos = [
       "FB_IMG_17967292625.jpg",
       "FB_IMG_17967292722.jpg",
@@ -236,7 +227,6 @@
     const galleryEl = document.getElementById("gallery");
     const audioEl = document.getElementById("bgMusic");
     const toggleScrollBtn = document.getElementById("toggleScrollBtn");
-    const toggleMusicBtn = document.getElementById("toggleMusicBtn");
 
     let autoScrollEnabled = false;
     let scrollSpeed = 0.8;
@@ -249,6 +239,11 @@
       img.src = fileName;
       img.alt = fileName;
       img.loading = "lazy";
+
+      // Image load නොවුණොත් card එක hide කිරීම (broken icon පෙනීම වැළැක්වීමට)
+      img.onerror = () => {
+        card.style.display = "none";
+      };
 
       card.appendChild(img);
       galleryEl.appendChild(card);
@@ -271,10 +266,7 @@
 
       try {
         await audioEl.play();
-        toggleMusicBtn.textContent = "Music: ON";
-      } catch (err) {
-        toggleMusicBtn.textContent = "Music: OFF";
-      }
+      } catch (err) {}
 
       setTimeout(() => {
         giftScreen.classList.add("hide");
@@ -289,18 +281,6 @@
     toggleScrollBtn.addEventListener("click", () => {
       autoScrollEnabled = !autoScrollEnabled;
       toggleScrollBtn.textContent = autoScrollEnabled ? "Scroll: ON" : "Scroll: OFF";
-    });
-
-    toggleMusicBtn.addEventListener("click", async () => {
-      if (audioEl.paused) {
-        try {
-          await audioEl.play();
-          toggleMusicBtn.textContent = "Music: ON";
-        } catch (e) {}
-      } else {
-        audioEl.pause();
-        toggleMusicBtn.textContent = "Music: OFF";
-      }
     });
 
     requestAnimationFrame(stepScroll);
