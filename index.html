@@ -161,6 +161,21 @@
       height: auto;
       display: block;
     }
+
+    #audioStatus {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 24, 27, 0.92);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 80;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -174,7 +189,7 @@
     <div class="gift-hint">Gift Box එක Touch කරන්න</div>
   </div>
 
-  <!-- Top Controls (Music button ඉවත් කර ඇත) -->
+  <!-- Top Controls -->
   <div class="topbar">
     <div class="brand">GALLERY</div>
     <button id="toggleScrollBtn" type="button">Scroll: ON</button>
@@ -183,53 +198,53 @@
   <!-- Photos Container -->
   <main class="gallery" id="gallery"></main>
 
+  <div id="audioStatus"></div>
+
   <!-- ඔබේ සිංදුවේ file නම මෙතනට දාන්න -->
   <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
 
   <script>
-    // ඔබේ GitHub repo එකේ තියෙන සම්පූර්ණ exact file names මෙතනට දාන්න
+    // photo1 සිට photo20 දක්වා files (extension එක වෙනස් නම් .jpg වෙනුවට .png / .jpeg දාන්න)
     const photos = [
-      "FB_IMG_17967292625.jpg",
-      "FB_IMG_17967292722.jpg",
-      "FB_IMG_17967292916.jpg",
-      "FB_IMG_17967293557.jpg",
-      "FB_IMG_17967293733.jpg",
-      "FB_IMG_17967293854.jpg",
-      "FB_IMG_17967293928.jpg",
-      "FB_IMG_17967294178.jpg",
-      "FB_IMG_17967294407.jpg",
-      "FB_IMG_17967294474.jpg",
-      "FB_IMG_17967294542.jpg",
-      "FB_IMG_17967294688.jpg",
-      "FB_IMG_17967294769.jpg",
-      "FB_IMG_17967294859.jpg",
-      "FB_IMG_17967294932.jpg",
-      "FB_IMG_17967295208.jpg",
-      "FB_IMG_17967295361.jpg",
-      "FB_IMG_17967295518.jpg",
-      "FB_IMG_17967295659.jpg",
-      "FB_IMG_17967295765.jpg",
-      "FB_IMG_17967295813.jpg",
-      "FB_IMG_17967295868.jpg",
-      "FB_IMG_17967295920.jpg",
-      "FB_IMG_17967295984.jpg",
-      "FB_IMG_17967296009.jpg",
-      "FB_IMG_17967296031.jpg",
-      "FB_IMG_17967296060.jpg",
-      "FB_IMG_17967296305.jpg",
-      "FB_IMG_17967296345.jpg",
-      "FB_IMG_17967296421.jpg",
-      "FB_IMG_17967296595.jpg",
-      "FB_IMG_17967296653.jpg"
+      "photo1.jpg",
+      "photo2.jpg",
+      "photo3.jpg",
+      "photo4.jpg",
+      "photo5.jpg",
+      "photo6.jpg",
+      "photo7.jpg",
+      "photo8.jpg",
+      "photo9.jpg",
+      "photo10.jpg",
+      "photo11.jpg",
+      "photo12.jpg",
+      "photo13.jpg",
+      "photo14.jpg",
+      "photo15.jpg",
+      "photo16.jpg",
+      "photo17.jpg",
+      "photo18.jpg",
+      "photo19.jpg",
+      "photo20.jpg"
     ];
 
     const giftScreen = document.getElementById("giftScreen");
     const galleryEl = document.getElementById("gallery");
     const audioEl = document.getElementById("bgMusic");
     const toggleScrollBtn = document.getElementById("toggleScrollBtn");
+    const audioStatusEl = document.getElementById("audioStatus");
 
     let autoScrollEnabled = false;
     let scrollSpeed = 0.8;
+
+    function showAudioError(msg) {
+      audioStatusEl.textContent = msg;
+      audioStatusEl.style.display = "block";
+    }
+
+    audioEl.addEventListener("error", () => {
+      showAudioError("song.mp3 file එක හමු නොවුණා හෝ format එක support නැහැ");
+    });
 
     photos.forEach((fileName) => {
       const card = document.createElement("div");
@@ -240,7 +255,6 @@
       img.alt = fileName;
       img.loading = "lazy";
 
-      // Image load නොවුණොත් card එක hide කිරීම (broken icon පෙනීම වැළැක්වීමට)
       img.onerror = () => {
         card.style.display = "none";
       };
@@ -264,9 +278,14 @@
       if (giftScreen.classList.contains("open")) return;
       giftScreen.classList.add("open");
 
+      audioEl.muted = false;
+      audioEl.volume = 1.0;
+
       try {
         await audioEl.play();
-      } catch (err) {}
+      } catch (err) {
+        showAudioError("Audio play කරන්න බැහැ: song.mp3 file එක repo එකේ තියෙනවද බලන්න");
+      }
 
       setTimeout(() => {
         giftScreen.classList.add("hide");
